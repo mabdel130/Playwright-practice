@@ -7,8 +7,8 @@ This repo is a **practice framework**. The applications under test are public th
 | Objective | How it is measured |
 |---|---|
 | Learn and demonstrate a maintainable Playwright + TypeScript framework | `npm run verify` stays green; no copy-pasted setup between suites |
-| Fast, repeatable regression for the covered flows | Pass rate and duration in `test-results/metrics.json` |
-| Stable tests | Zero entries added to `test-results/flaky-history.json` per sprint |
+| Fast, repeatable regression for the covered flows | Pass rate and duration in `report/json/metrics.json` |
+| Stable tests | Zero entries added to `report/json/flaky-history.json` per sprint |
 
 ## 2. What is automated, and what is not
 
@@ -72,4 +72,6 @@ One owner (the repository author) writes and maintains tests and the framework. 
 | Target site changes a locator | Test fails | Self-healing backups log a `healed` annotation; fix the primary locator |
 | Target site down or slow | Many failures | Pre-flight warning; re-run; do not raise timeouts as a fix |
 | Flaky tests | Loss of trust | Track in `flaky-history.json`; fix or quarantine with `test.fixme` |
-| Dependency or browser update breaks tests | Failing CI | Update dependencies in a PR so the full pipeline runs before merge |
+| Dependency or browser update breaks tests | Failing CI | Update dependencies in a PR so the full pipeline runs before merge; after a Playwright upgrade run `npx playwright install` |
+| Browser-specific timing (e.g. WebKit) | Tests pass on Chromium, fail on WebKit | CI runs Chromium by default; run all browsers before a release. RahulShettyClient cart tests are currently flaky on WebKit (see README troubleshooting) |
+| Unsupported local toolchain (Node alpha, missing OS libraries) | Warnings, browsers that do not launch | Use a Node LTS release; on Windows install the Visual C++ Redistributable for Firefox |

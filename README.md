@@ -1,6 +1,6 @@
 # Playwright Test Automation Framework (TAF)
 
-End-to-end and API test automation built with **Playwright 1.64** and **TypeScript**.
+End-to-end and API test automation built with **Playwright 1.65** and **TypeScript**.
 
 - 🧱 **SOLID architecture** (ISTQB CTAL-TAE ch.3): layered core, page objects and API clients injected through fixtures
 - 🔐 **API login**: tests get a session token from the REST API instead of filling in the login form
@@ -80,7 +80,7 @@ tests/
 ├── unit/                              # Browser-less tests of tests/core (project: unit)
 │   └── env, selfHealingLocator, dataAndConfig, preflight specs
 │
-└── Typescript_Fundamentals/           # TypeScript language practice (excluded from typecheck/lint)
+└── Typescript_Fundamentals/           # TypeScript language practice (excluded from typecheck, lint and browser projects; run with tsx)
 
 scripts/
 ├── check-antipatterns.js              # Fails on waitForTimeout, .only, expect(await …), page.$
@@ -152,10 +152,20 @@ Use the skill when:
 
 ## Setup
 
+**Prerequisites**
+
+| Tool | Version | Notes |
+|---|---|---|
+| Node.js | a stable **LTS** release (22, 24 or 26) | Playwright needs Node 20+. Avoid alpha / nightly builds: npm prints `npm vX does not support Node.js vY` for them. Check with `node -v`. |
+| Microsoft Visual C++ Redistributable (Windows only) | 2015–2022, x64 | Firefox does not launch without it (`Host system is missing dependencies! msvcp140_1.dll`). Install: `winget install --id Microsoft.VCRedist.2015+.x64 -e` |
+| Java (optional) | JDK 17+ | Only for generating the Allure report locally |
+
 ```bash
 npm install
-npx playwright install          # first time only
+npx playwright install          # first time, and after every Playwright upgrade
 ```
+
+**Upgrading Playwright:** `npm install -D @playwright/test@latest`, then `npx playwright install` to download the matching browsers, then `npm run verify`.
 
 Then create the secret files. Each suite that needs credentials has a `.env.example` in its folder; copy it to `.env` in the same folder and fill in the values:
 
@@ -424,6 +434,35 @@ The products come from `cart.data.json` (`productsToAdd`, `productToRemove`, `pr
 
 ---
 
+## TypeScript Fundamentals (practice files)
+
+`tests/Typescript_Fundamentals/` holds small TypeScript exercises. They are not part of the framework: `typecheck`, `lint` and every browser project skip this folder.
+
+**Run a `.ts` file** with [`tsx`](https://tsx.is) (a dev dependency, so no download on each run):
+
+```bash
+cd tests/Typescript_Fundamentals
+npx tsx constructor.ts
+```
+
+**Run the `.spec.ts` files**: `playwright.config.ts` ignores this folder, so `npx playwright test` does not pick them up. Run them with a small config of your own whose `testDir` points at this folder.
+
+| File | Topic |
+|---|---|
+| `Test1.ts`, `Test3.ts` | Variables, basic types, `typeof`, logical operators |
+| `TemplateLiterals.ts` | Template strings and string building |
+| `conditionalStatements.ts` | `if` / `else if`, `switch (true)`, ternary, status-code checks |
+| `loops.ts`, `Task1_forloop.ts` | `for` and `for…of` loops |
+| `arrayes.ts`, `forEach_map_filter.ts` | Arrays (`push`, `pop`, `splice`), `forEach`, `Map` |
+| `functions.ts`, `functionExpressionsAnonymous.ts` | Functions, optional parameters, arrow functions, callbacks |
+| `objects.ts` | Object literals and `type` aliases |
+| `classes.ts`, `inheritanc.ts` | Classes, access modifiers, `extends` / `super` |
+| `constructor.ts` | Review of everything above in one file: object, array, function, class, constructor, `this`, `private` / `readonly`, `extends` / `super`, abstract class, interface |
+| `promises.ts` | Promises, `async` / `await`, `Promise.all`, `race`, `any`, `allSettled` |
+| `arrays.spec.ts`, `classes.spec.ts`, `fixtuers.spec.ts` | The same ideas inside Playwright tests (TodoMVC demo, a small page object) |
+
+---
+
 ## JSON Data-Driven Testing
 
 Data is loaded with the typed core loader. No spec reads files itself:
@@ -610,6 +649,10 @@ The framework verifies itself before it verifies the product. `npm run verify` r
 - **`allure:generate` fails with `'""' is not recognized`** (Windows): Java is not installed or `JAVA_HOME` is not set. Install JDK 17+ and set `JAVA_HOME`.
 - **`report:screenshots` says `index.html not found`**: run the tests first; the script only reads an existing `report/html`.
 - **Reports not updated after a run**: check the command for `-- headed` (should be `--headed`) or a `--reporter` override.
+- **`No report found at "report/html"`**: `globalSetup` wipes `report/` at the start of **every** browser run, including one started with `--reporter=line`, which then writes no new HTML report. Run again without `--reporter`.
+- **`npm warn cli npm vX does not support Node.js vY`**: Node is an alpha/unsupported build. Install the current LTS (`winget install --id OpenJS.NodeJS.LTS -e`), uninstall the old one, reopen the terminal and check `where node` / `node -v`.
+- **Firefox: `Host system is missing dependencies! msvcp140_1.dll`** (Windows): install the Visual C++ Redistributable (see [Setup](#setup)), or run `--project=chromium --project=webkit` until then.
+- **RahulShettyClient cart tests flaky on WebKit** (known): TC05, TC07, TC08, TC09 and E2E sometimes fail on WebKit only, with a different test each run. Either the product grid has not loaded within 10 s, or the cart badge stays blank after "Add To Cart". They pass on Chromium. Not yet fixed; under the flaky policy they must be fixed or quarantined.
 - **TC11 product ID mismatch**: the site re-created its products. Update the IDs in `order.data.json` (all envs).
 - **Pre-flight failed at start**: the message names the suite and the missing env entry or data file. Fix it, or check `TEST_ENV`.
 - **Pre-flight URL warnings offline**: expected; set `PREFLIGHT_STRICT=1` only when you want them to fail the run.
