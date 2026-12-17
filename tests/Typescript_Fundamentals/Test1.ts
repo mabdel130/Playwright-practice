@@ -1,13 +1,13 @@
-const testName = "User Can Sign In";
-const timeOut = 30;
-const shouldRetry = true;
+const testName : string = "User Can Sign In";
+const timeOut : number = 30;
+const shouldRetry : boolean = true;
 
-let responseBody: unknown = '{ status: "Ok" }';
+let responseBody: any = '{ status: "Ok" }';
 
-if (typeof responseBody === "boolean") {
+if (typeof responseBody === "string") {
   console.log(responseBody);
 } else {
-  console.log("It's not a boolean!");
+  console.log("It's not a string!");
 }
 const Testername:string ="Mohamed GH";
 let Shloudgget : unknown = true;
