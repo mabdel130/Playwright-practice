@@ -16,7 +16,8 @@ const multiLineMessage = `Hello ${username},
 Your order contains ${quantity} items.
 Total: ${price * quantity} EGP`;
 console.log(multiLineMessage);
-
+ console.log(`Message: 'mohamed abd elghany ${username}' and ${count} 
+  and ${price * quantity} and ${multiLineMessage} and ${time} and ${stringWithTemplate} and ${stringWithConcat}`);
 function getGreeting(name: string): string {
   return `Welcome, ${name}!`;
 }
@@ -41,3 +42,5 @@ const grade = score >= 90 ? "A" : score >= 75 ? "B" : score >= 50 ? "C" : "F";
 console.log(`Grade: ${grade}`);
 
 console.log(`Access: ${age >= 18 ? "Allowed" : "Denied"}`);
+console.log(`Message: 'mohamed abd elghany ${username}' and ${count} and ${price * quantity} and ${multiLineMessage} and ${time} and ${stringWithTemplate}
+   and ${stringWithConcat}`);

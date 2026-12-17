@@ -1,4 +1,4 @@
- const statusCode = 201;
+ const statusCode: number = 2014;
 
 if (statusCode >= 200 && statusCode < 300) {
   console.log("Request succeeded");
@@ -74,7 +74,7 @@ assertResponse({ status: 200, body: { success: true } });
 }
 else if (statusCode3 > 300 && statusCode3 <= 400) {
   console.log("Redirection or client error");
-} else if (statusCode3>400|| statusCode3<= 409) {
+} else if (statusCode3 > 400 && statusCode3 < 500) {
   console.log("Client error");
 } else if (statusCode3 >= 500) {
   console.log("Server error");
